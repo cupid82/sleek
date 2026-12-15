@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Agent Harness Bridge",
+  "version": "1.0.0",
+  "description": "Lets the Agent Harness on this PC run tasks in this browser, using the sites you are already signed in to. Works only with the harness on localhost.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmuun0gFJ/KAV7PPdDxT6FVgjSPfIrVZErhNhHLju1BIzBQtbSbS+scZtyaJH5Sbg91d2msl2Mwdv0DxxAruSiYgI6vKwZIOqtMclNrqpRI1gr3xWYry/isqsg2ablsUy3qF3JFKlQyudtu8r+Vz0iew428X6aoU3szGrAFx3Y+aUSOJ0r+Chat2HqZ1k3E//CjTlKI3BCACBjJY94Y0FVAtanJee3oiV6ylhka/2DpM0CbGfnKqtrapyOLRe8abpN/Lti8YWFsoNWjYb42YPz1efNpHjXwEA1syB4qtzcY4kbXIP1Tbqk0LPC0WlkHf6OkhyY+8NaxXEx0uQzugvBQIDAQAB",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "debugger",
+    "tabs",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Agent Harness",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

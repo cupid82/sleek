@@ -1,0 +1,7 @@
+node_modules/
+.harness-profile/
+.env
+.env.*
+!.env.example
+*.log
+*.pem

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Agent Harness</title>
+  <style>
+    :root { color-scheme: dark; --bg: #04120d; --card: #0b2a20; --line: rgb(94 190 151 / .18); --text: #e6fbf1; --text-2: #9ccdb7; --mint: #5ebe97; --deep: #174d38; }
+    * { box-sizing: border-box; }
+    body { margin: 0; width: 320px; padding: 16px; font: 13px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: var(--text); background: radial-gradient(260px 160px at 100% 0%, rgb(94 190 151 / .22), transparent 70%), var(--bg); }
+    header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    header img { width: 34px; height: 34px; border-radius: 10px; box-shadow: 0 0 18px rgb(94 190 151 / .35); }
+    h1 { margin: 0; font-size: 15px; }
+    .sub { margin: 0; font-size: 11px; color: var(--text-2); letter-spacing: .08em; text-transform: uppercase; }
+    .status { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #f5c36b; flex: none; }
+    .status.on .dot { background: var(--mint); box-shadow: 0 0 0 4px rgb(94 190 151 / .2), 0 0 12px var(--mint); }
+    .status.off .dot { background: #ff7b7b; }
+    .status b { display: block; font-size: 13px; }
+    .status span { font-size: 11.5px; color: var(--text-2); }
+    button { font: inherit; cursor: pointer; }
+    .primary { width: 100%; margin-top: 12px; height: 38px; border: 0; border-radius: 999px; font-weight: 700; color: #04140e; background: linear-gradient(135deg, #8fe3bf, var(--mint) 45%, #2e7d5b); box-shadow: 0 6px 18px rgb(94 190 151 / .3); }
+    .primary:disabled { opacity: .5; cursor: default; }
+    p.note { margin: 12px 0 0; font-size: 11.5px; color: var(--text-2); }
+    details { margin-top: 12px; color: var(--text-2); font-size: 11.5px; }
+    summary { cursor: pointer; }
+    .row { display: flex; gap: 6px; margin-top: 8px; }
+    input { flex: 1; min-width: 0; height: 32px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: #071d16; color: var(--text); font: 12px "Cascadia Code", Consolas, monospace; }
+    .ghost { height: 32px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="">
+    <div>
+      <p class="sub">Agent Harness</p>
+      <h1>Browser bridge</h1>
+    </div>
+  </header>
+  <div class="status" id="status"><span class="dot"></span><div><b id="title">Checking…</b><span id="detail"></span></div></div>
+  <button class="primary" id="open" type="button" disabled>Open agent window</button>
+  <p class="note">Tasks from the harness run in a separate agent window of this browser, with the sites you are already signed in to. Your other windows are never touched. Risky actions still wait for your approval in the dashboard. Press <b>Cancel</b> on the "debugging" bar to stop a task.</p>
+  <details>
+    <summary>Harness address</summary>
+    <div class="row"><input id="server" spellcheck="false"><button class="ghost" id="save" type="button">Save</button></div>
+  </details>
+  <script src="popup.js"></script>
+</body>
+</html>

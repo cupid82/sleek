@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Agent Harness</title>
+  <link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236ed3a8'/%3E%3Cstop offset='1' stop-color='%23174d38'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath fill='%23fff' transform='translate(5.5 6) scale(.8)' d='M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.43 1.43l-1.58 6.13a.5.5 0 0 1-.95.06z'/%3E%3Cpath fill='%23d6f7e8' d='M23.5 4.5l1.1 3 3 1.1-3 1.1-1.1 3-1.1-3-3-1.1 3-1.1z'/%3E%3C/svg%3E">
+  <script>
+    // Dark-first: apply the saved theme before first paint.
+    (function () {
+      var t = null; try { t = localStorage.getItem('harness:theme'); } catch (e) {}
+      var light = t === '"light"' || (t === '"system"' && matchMedia('(prefers-color-scheme: light)').matches);
+      document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+    })();
+  </script>
+  <link rel="stylesheet" href="/harness.css">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path fill="#fff" transform="translate(5.5 6) scale(.8)" d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.43 1.43l-1.58 6.13a.5.5 0 0 1-.95.06z"/><path fill="#d6f7e8" d="M23.5 4.5l1.1 3 3 1.1-3 1.1-1.1 3-1.1-3-3-1.1 3-1.1z"/></svg>
+      </span>
+      <div class="brand-text">
+        <p class="brand-eyebrow">Browser agent</p>
+        <h1>Agent <em>Harness</em></h1>
+      </div>
+    </div>
+
+    <div class="top-status">
+      <button class="pill pill-btn" id="browserPill" type="button" data-state="closed" title="Where the agent works"><i aria-hidden="true"></i><span class="pill-text">Agent Chrome · closed</span></button>
+      <button class="pill pill-btn" id="modelChip" type="button" popovertarget="settings" title="Provider and model"><svg class="i" aria-hidden="true"><use href="#i-cpu"/></svg><span id="modelChipText">Loading…</span><svg class="i chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn btn-sm btn-glass" id="browserBtn" type="button" aria-label="Open browser"><svg class="i" aria-hidden="true"><use href="#i-app-window"/></svg><span class="lbl">Open browser</span></button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light theme" title="Switch to light theme"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></button>
+      <button class="icon-btn" id="settingsBtn" type="button" popovertarget="settings" aria-label="Settings" title="Settings"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg></button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="col col-left" aria-label="Task and timeline">
+      <form class="card composer" id="taskForm">
+        <div class="composer-head">
+          <label class="eyebrow" for="task">Task for the agent</label>
+          <span class="kbd-hint"><kbd>Ctrl</kbd><kbd>Enter</kbd> run<span class="sep"></span><kbd>Esc</kbd> stop</span>
+        </div>
+        <textarea id="task" rows="4" placeholder="Describe what the agent should do, e.g. Open web.whatsapp.com and tell me who my unread messages are from"></textarea>
+        <div class="examples" id="examples" role="group" aria-label="Example tasks"></div>
+        <div class="run-where">
+          <span class="where-label">Run in</span>
+          <div class="seg seg-where" id="targetSeg" role="radiogroup" aria-label="Which browser the agent uses">
+            <button type="button" role="radio" data-target="harness" title="A separate Chrome profile just for the agent"><svg class="i" aria-hidden="true"><use href="#i-app-window"/></svg>Agent Chrome</button>
+            <button type="button" role="radio" data-target="mine" title="Your everyday Chrome, Brave or Edge, with your logins"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span id="mineLabel">Your browser</span></button>
+          </div>
+        </div>
+        <div class="composer-foot">
+          <label class="switch" title="Also send a screenshot each step. Slower, but the model can see the layout.">
+            <input type="checkbox" id="vision" role="switch"><span class="track" aria-hidden="true"></span><span>Vision</span>
+          </label>
+          <span class="foot-note" id="footNote"><svg class="i" aria-hidden="true"><use href="#i-shield-check"/></svg>Risky actions wait for you</span>
+          <button class="btn btn-danger" id="stopBtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-square"/></svg>Stop</button>
+          <button class="btn btn-primary" id="runBtn" type="submit"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Run task</button>
+        </div>
+      </form>
+
+      <section class="card panel">
+        <div class="panel-head">
+          <div class="tabs" role="tablist" aria-label="Run views">
+            <button class="tab" role="tab" type="button" id="tabTimeline" aria-controls="timelinePanel" aria-selected="true"><svg class="i" aria-hidden="true"><use href="#i-list-checks"/></svg>Timeline<span class="count" id="stepCount">0</span></button>
+            <button class="tab" role="tab" type="button" id="tabHistory" aria-controls="historyPanel" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-history"/></svg>History<span class="count" id="historyCount">0</span></button>
+          </div>
+          <div class="panel-actions" id="timelineActions">
+            <button class="icon-btn sm" id="copyLog" type="button" aria-label="Copy the run log as JSON" title="Copy run log (JSON)" disabled><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg></button>
+            <button class="icon-btn sm" id="exportLog" type="button" aria-label="Download the run log as JSON" title="Download run log (JSON)" disabled><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></button>
+          </div>
+          <div class="panel-actions" id="historyActions" hidden>
+            <button class="btn btn-sm btn-ghost" id="clearHistory" type="button"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Clear</button>
+          </div>
+        </div>
+        <div class="tabpanel" id="timelinePanel" role="tabpanel" aria-labelledby="tabTimeline">
+          <ol class="timeline" id="timeline"></ol>
+        </div>
+        <div class="tabpanel" id="historyPanel" role="tabpanel" aria-labelledby="tabHistory" hidden>
+          <ul class="history" id="history"></ul>
+        </div>
+      </section>
+    </section>
+
+    <section class="col col-right" aria-label="Run monitor">
+      <div class="card runbar">
+        <div class="run-state" id="runState" data-state="idle">
+          <span class="state-icon" id="stateIcon" aria-hidden="true"><svg class="i"><use href="#i-zap"/></svg></span>
+          <div class="state-text">
+            <p class="state-title" id="stateTitle">Ready</p>
+            <p class="state-sub" id="stateSub" aria-live="polite">Describe a task, then press Run.</p>
+          </div>
+        </div>
+        <dl class="stats">
+          <div class="stat"><dt><svg class="i" aria-hidden="true"><use href="#i-timer"/></svg>Elapsed</dt><dd id="statTime">0:00</dd></div>
+          <div class="stat"><dt><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg>Steps</dt><dd id="statSteps">0</dd></div>
+          <div class="stat"><dt><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>Vision</dt><dd id="statVision">Off</dd></div>
+        </dl>
+      </div>
+
+      <div class="card result" id="result" hidden></div>
+
+      <div class="card live">
+        <div class="chrome">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="urlbar"><svg class="i" id="urlIcon" aria-hidden="true"><use href="#i-globe"/></svg><span id="liveUrl">No page yet</span></div>
+          <span class="view-tag" id="viewTag" data-mode="live"><i aria-hidden="true"></i><span>Live</span></span>
+          <button class="icon-btn sm" id="zoomShot" type="button" aria-label="Open the screenshot full size" title="Full size" disabled><svg class="i" aria-hidden="true"><use href="#i-maximize"/></svg></button>
+        </div>
+        <div class="screen" id="screen">
+          <img id="shot" alt="" hidden>
+          <div class="placeholder" id="placeholder">
+            <div class="ph-art" aria-hidden="true">
+              <span class="ph-window"><i></i><i></i><i></i></span>
+              <span class="ph-cursor"><svg class="i"><use href="#i-mouse-pointer"/></svg></span>
+            </div>
+            <p class="ph-title">The agent's browser appears here</p>
+            <p class="ph-sub">Each step's screenshot is kept, so you can scrub back through the run. The agent works in its own Chrome window, or in a separate window of your own browser.</p>
+          </div>
+          <div class="screen-loading" id="screenLoading" hidden>
+            <span class="skeleton"></span><span class="skeleton"></span><span class="skeleton short"></span>
+            <p><svg class="i spin" aria-hidden="true"><use href="#i-loader"/></svg><span id="screenLoadingText">Opening the browser…</span></p>
+          </div>
+          <button class="back-live" id="backLive" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg><span id="backLiveText">Back to live</span></button>
+        </div>
+        <div class="filmstrip" id="filmstrip" role="group" aria-label="Screenshots by step" hidden></div>
+      </div>
+
+      <p class="safety"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Clicks that buy, order, submit, send, post or delete, and pressing Enter in a chat box, wait for your approval. The agent never types passwords, card numbers or one-time codes; it asks you to do those steps yourself.</p>
+    </section>
+  </main>
+
+  <div class="dock" id="dock" hidden></div>
+
+  <div class="popover" id="settings" popover aria-label="Settings">
+    <div class="pop-head"><h2>Settings</h2></div>
+    <div class="field">Run tasks in
+      <div class="seg" id="targetSegPop" role="radiogroup" aria-label="Which browser the agent uses">
+        <button type="button" role="radio" data-target="harness"><svg class="i" aria-hidden="true"><use href="#i-app-window"/></svg>Agent Chrome</button>
+        <button type="button" role="radio" data-target="mine"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Your browser</button>
+      </div>
+      <button class="link-btn" id="connectLink" type="button"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>How to connect Chrome or Brave</button>
+    </div>
+    <label class="field">Provider<select class="select" id="providerSel"></select></label>
+    <label class="field">Model<select class="select" id="modelSel"></select><span class="hint" id="modelHint"></span></label>
+    <label class="field">Step limit<select class="select" id="maxStepsSel"><option value="15">15 steps</option><option value="25">25 steps (default)</option><option value="40">40 steps</option><option value="60">60 steps</option></select><span class="hint">The agent stops after this many steps. Shopping and research tasks may need more.</span></label>
+    <label class="switch row">
+      <input type="checkbox" id="summaryPop" role="switch"><span class="track" aria-hidden="true"></span>
+      <span class="sw-text"><span>AI summary after each run</span><span class="hint">One extra, quick model call that writes the summary box.</span></span>
+    </label>
+    <label class="switch row" title="Also send a screenshot each step.">
+      <input type="checkbox" id="visionPop" role="switch"><span class="track" aria-hidden="true"></span>
+      <span class="sw-text"><span>Send screenshots to the AI</span><span class="hint">Slower, but the model can see the layout.</span></span>
+    </label>
+    <label class="switch row">
+      <input type="checkbox" id="notifyPop" role="switch"><span class="track" aria-hidden="true"></span>
+      <span class="sw-text"><span>Desktop alerts</span><span class="hint" id="notifyHint">Notify me when the agent needs approval or an answer.</span></span>
+    </label>
+    <div class="field">Theme
+      <div class="seg" id="themeSeg" role="radiogroup" aria-label="Theme">
+        <button type="button" role="radio" data-theme-choice="dark"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>Dark</button>
+        <button type="button" role="radio" data-theme-choice="light"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg>Light</button>
+        <button type="button" role="radio" data-theme-choice="system"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg>System</button>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="modal connect" id="connectDialog" aria-labelledby="connectTitle">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">One-time setup</p>
+        <h2 id="connectTitle">Use your own Chrome or Brave</h2>
+      </div>
+      <button class="icon-btn sm" id="connectClose" type="button" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="modal-lede">The agent then works in a separate window of your everyday browser, with everything you're already signed in to: WhatsApp Web, Gmail, shopping sites. Your other windows are never touched.</p>
+    <ol class="setup">
+      <li><span class="num">01</span><div><b>Open the extensions page</b><span>Paste this in the address bar of Chrome, Brave or Edge.</span><div class="copy-row"><code id="extUrl">chrome://extensions</code><button class="btn btn-sm btn-glass" type="button" data-copy="#extUrl"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button></div><span class="hint">Brave: brave://extensions · Edge: edge://extensions</span></div></li>
+      <li><span class="num">02</span><div><b>Turn on Developer mode</b><span>The switch is in the top-right corner of that page.</span></div></li>
+      <li><span class="num">03</span><div><b>Click "Load unpacked" and choose this folder</b><div class="copy-row"><code id="extPath">…</code><button class="btn btn-sm btn-glass" type="button" data-copy="#extPath"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button></div></div></li>
+      <li><span class="num">04</span><div><b>Keep that browser open</b><span>It connects by itself. This box turns green.</span></div></li>
+    </ol>
+    <div class="conn-status" id="connStatus" data-state="waiting"><i aria-hidden="true"></i><div><b id="connTitle">Waiting for the extension…</b><span id="connSub">Checking every few seconds.</span></div></div>
+    <p class="modal-note"><svg class="i" aria-hidden="true"><use href="#i-shield-check"/></svg>Sending, buying, posting, deleting and pressing Enter in a chat box still wait for your approval here. Press Cancel on the browser's "is debugging this browser" bar to stop the agent at any time. The AI sees the pages the agent opens.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="connectUseHarness" type="button">Keep using Agent Chrome</button>
+      <button class="btn btn-primary" id="connectDone" type="button"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Use my browser</button>
+    </div>
+  </dialog>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Screenshot">
+    <div class="lb-head">
+      <span id="lbTitle">Screenshot</span>
+      <button class="icon-btn sm" id="lbClose" type="button" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <img id="lbImg" alt="">
+  </dialog>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/harness.js"></script>
+</body>
+</html>
